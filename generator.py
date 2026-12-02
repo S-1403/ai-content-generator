@@ -3,16 +3,24 @@ from dotenv import load_dotenv
 from langchain_google_genai import ChatGoogleGenerativeAI
 from prompts import TEMPLATES
 import time
+import streamlit as st
 
 load_dotenv()
 
 MODEL_NAME = "gemini-3.8-flash"
 
 
+def get_api_key():
+    try:
+        return st.secrets["GEMINI_API_KEY"]
+    except Exception:
+        return os.getenv("GEMINI_API_KEY")
+
+
 def get_model():
-    api_key = os.getenv("GEMINI_API_KEY")
+    api_key = get_api_key()
     if not api_key:
-        raise ValueError("GEMINI_API_KEY not found. Check your .env file.")
+        raise ValueError("GEMINI_API_KEY not found. Check your .env file or Streamlit secrets.")
     return ChatGoogleGenerativeAI(
         model=MODEL_NAME,
         google_api_key=api_key,
